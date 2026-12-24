@@ -5,8 +5,104 @@ from __future__ import annotations
 import math
 
 import numpy as np
-from scipy.ndimage import binary_fill_holes, gaussian_filter1d, label
-from scipy.optimize import least_squares
+
+try:
+    from scipy.ndimage import binary_fill_holes, gaussian_filter1d, label
+    from scipy.optimize import least_squares
+except ImportError:  # pragma: no cover - pure NumPy fallback for minimal environments
+    from collections import deque
+    from types import SimpleNamespace
+
+    def gaussian_filter1d(arr: np.ndarray, sigma: float, mode: str = "nearest") -> np.ndarray:
+        x = np.asarray(arr, dtype=float)
+        if sigma <= 1e-6:
+            return x.copy()
+        rad = max(1, int(math.ceil(3.5 * sigma)))
+        k = np.arange(-rad, rad + 1, dtype=float)
+        w = np.exp(-0.5 * (k / sigma) ** 2)
+        w /= w.sum()
+        pad_mode = "wrap" if mode == "wrap" else "edge"
+        return np.convolve(np.pad(x, (rad, rad), mode=pad_mode), w, mode="valid")
+
+    def label(mask: np.ndarray, structure: np.ndarray | None = None) -> tuple[np.ndarray, int]:
+        m = np.asarray(mask, dtype=bool)
+        h, w = m.shape
+        out = np.zeros((h, w), dtype=np.int32)
+        eight = structure is not None and int(np.sum(structure)) == 9
+        nbrs = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+        if eight:
+            nbrs += [(-1, -1), (-1, 1), (1, -1), (1, 1)]
+        cid = 0
+        for r in range(h):
+            for c in range(w):
+                if m[r, c] and out[r, c] == 0:
+                    cid += 1
+                    out[r, c] = cid
+                    q = deque([(r, c)])
+                    while q:
+                        cr, cc = q.popleft()
+                        for dr, dc in nbrs:
+                            nr, nc = cr + dr, cc + dc
+                            if 0 <= nr < h and 0 <= nc < w and m[nr, nc] and out[nr, nc] == 0:
+                                out[nr, nc] = cid
+                                q.append((nr, nc))
+        return out, cid
+
+    def binary_fill_holes(mask: np.ndarray, structure: np.ndarray | None = None) -> np.ndarray:
+        m = np.asarray(mask, dtype=bool)
+        inv = ~m
+        bg_labels, _ = label(inv, structure=None)
+        border_ids = (
+            set(bg_labels[0, :].tolist())
+            | set(bg_labels[-1, :].tolist())
+            | set(bg_labels[:, 0].tolist())
+            | set(bg_labels[:, -1].tolist())
+        ) - {0}
+        ext_bg = np.isin(bg_labels, list(border_ids))
+        return ~ext_bg
+
+    def least_squares(fun, x0, bounds=(-np.inf, np.inf), max_nfev: int = 800):
+        lb = np.asarray(bounds[0], dtype=float)
+        ub = np.asarray(bounds[1], dtype=float)
+        x = np.clip(np.asarray(x0, dtype=float), lb, ub)
+        r = np.asarray(fun(x), dtype=float)
+        cost = float(np.dot(r, r))
+        lam = 1e-2
+        eps = 1e-5
+        n = len(x)
+        nfev = 1
+        for _ in range(80):
+            if nfev >= max_nfev:
+                break
+            jac = np.zeros((len(r), n), dtype=float)
+            for j in range(n):
+                step = eps * max(1.0, abs(x[j]))
+                xp = x.copy()
+                xp[j] = min(ub[j], xp[j] + step)
+                if abs(xp[j] - x[j]) < 1e-12:
+                    xp[j] = max(lb[j], x[j] - step)
+                rp = np.asarray(fun(xp), dtype=float)
+                nfev += 1
+                jac[:, j] = (rp - r) / (xp[j] - x[j])
+            jtj = jac.T @ jac + lam * np.eye(n)
+            g = jac.T @ r
+            try:
+                dx = -np.linalg.solve(jtj, g)
+            except np.linalg.LinAlgError:
+                break
+            cand = np.clip(x + dx, lb, ub)
+            rc = np.asarray(fun(cand), dtype=float)
+            nfev += 1
+            cc = float(np.dot(rc, rc))
+            if cc < cost:
+                if abs(cost - cc) <= 1e-9 * max(1.0, cost):
+                    x = cand
+                    break
+                x, r, cost = cand, rc, cc
+                lam = max(1e-6, lam * 0.35)
+            else:
+                lam = min(1e6, lam * 4.0)
+        return SimpleNamespace(x=x)
 
 from .materials import NA_AVOGADRO, ResistPreset, get_resist_preset
 

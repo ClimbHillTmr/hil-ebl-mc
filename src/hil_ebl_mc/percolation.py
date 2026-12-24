@@ -6,9 +6,40 @@ from dataclasses import dataclass
 import math
 
 import numpy as np
-from scipy.ndimage import gaussian_filter
-from scipy.sparse import coo_matrix
-from scipy.sparse.csgraph import connected_components
+
+try:
+    from scipy.ndimage import gaussian_filter
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    _HAS_SCIPY = True
+except ImportError:  # pragma: no cover - pure NumPy fallback for minimal environments
+    _HAS_SCIPY = False
+
+    def _gaussian_1d(arr: np.ndarray, sigma: float, axis: int, mode: str) -> np.ndarray:
+        if sigma <= 1e-6:
+            return arr.astype(float, copy=True)
+        rad = max(1, int(math.ceil(3.5 * sigma)))
+        k = np.arange(-rad, rad + 1, dtype=float)
+        w = np.exp(-0.5 * (k / sigma) ** 2)
+        w /= w.sum()
+        pad_width = [(0, 0)] * arr.ndim
+        pad_width[axis] = (rad, rad)
+        if mode == "wrap":
+            padded = np.pad(arr, pad_width, mode="wrap")
+        elif mode == "nearest":
+            padded = np.pad(arr, pad_width, mode="edge")
+        else:
+            padded = np.pad(arr, pad_width, mode="constant", constant_values=0.0)
+        return np.apply_along_axis(lambda m: np.convolve(m, w, mode="valid"), axis, padded)
+
+    def gaussian_filter(arr: np.ndarray, sigma, mode="constant") -> np.ndarray:
+        sigs = (sigma,) * arr.ndim if isinstance(sigma, (int, float)) else tuple(sigma)
+        modes = (mode,) * arr.ndim if isinstance(mode, str) else tuple(mode)
+        out = np.asarray(arr, dtype=float)
+        for ax, (s, m) in enumerate(zip(sigs, modes)):
+            out = _gaussian_1d(out, float(s), ax, m)
+        return out
 
 from .materials import ResistPreset, get_resist_preset
 
@@ -192,10 +223,33 @@ def _percolate_3d_lattice(
         c_idx = np.concatenate(cols_list)
         both_r = np.concatenate([r_idx, c_idx])
         both_c = np.concatenate([c_idx, r_idx])
-        graph = coo_matrix(
-            (np.ones(len(both_r), dtype=np.int8), (both_r, both_c)), shape=(n_nodes, n_nodes)
-        )
-        _, labels = connected_components(graph, directed=False)
+        if _HAS_SCIPY:
+            graph = coo_matrix(
+                (np.ones(len(both_r), dtype=np.int8), (both_r, both_c)), shape=(n_nodes, n_nodes)
+            )
+            _, labels = connected_components(graph, directed=False)
+        else:
+            parent = np.arange(n_nodes, dtype=np.int32)
+            for a, b in zip(r_idx.tolist(), c_idx.tolist()):
+                ra = a
+                while parent[ra] != ra:
+                    parent[ra] = parent[parent[ra]]
+                    ra = parent[ra]
+                rb = b
+                while parent[rb] != rb:
+                    parent[rb] = parent[parent[rb]]
+                    rb = parent[rb]
+                if ra != rb:
+                    if ra < rb:
+                        parent[rb] = ra
+                    else:
+                        parent[ra] = rb
+            for i in range(n_nodes):
+                r = i
+                while parent[r] != r:
+                    r = parent[r]
+                parent[i] = r
+            labels = parent
         bond_degree = np.bincount(both_r, minlength=n_nodes).reshape((nz, ny, nx))
     else:
         labels = np.arange(n_nodes, dtype=np.int32)

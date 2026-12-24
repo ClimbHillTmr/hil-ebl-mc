@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" width="920" height="440" role="img" aria-label="Helium ions reach half-thickness gelation at 89x lower dose with cluster-limited edge roughness">
+<style>
+  text { font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums; }
+  .h { font-size: 18px; font-weight: 600; fill: #F2F4F7; letter-spacing: -0.02em; }
+  .sub { font-size: 14px; font-weight: 600; fill: #F2F4F7; }
+  .lbl { font-size: 13px; font-weight: 500; fill: #9AA0A6; }
+  .val { font-size: 13px; font-weight: 600; fill: #F2F4F7; }
+  .halo { paint-order: stroke; stroke: #0B0D11; stroke-width: 4.5px; stroke-linejoin: round; }
+</style>
+<rect x="0" y="0" width="920" height="440" fill="#0B0D11"/>
+<text x="32" y="38" class="h">Helium ions reach half-thickness gelation at 89x lower dose with cluster-limited edge roughness</text>
+<text x="52" y="74" class="sub">Gelation contrast NRT(D)</text>
+<line x1="52" y1="378.0" x2="420" y2="378.0" stroke="#232832" stroke-width="1"/>
+<text x="44" y="382.0" text-anchor="end" class="lbl">0.0</text>
+<line x1="52" y1="235.0" x2="420" y2="235.0" stroke="#232832" stroke-width="1"/>
+<text x="44" y="239.0" text-anchor="end" class="lbl">0.5</text>
+<line x1="52" y1="92.0" x2="420" y2="92.0" stroke="#232832" stroke-width="1"/>
+<text x="44" y="96.0" text-anchor="end" class="lbl">1.0</text>
+<line x1="77.7" y1="378" x2="77.7" y2="383" stroke="#232832" stroke-width="1"/>
+<text x="77.7" y="400" text-anchor="middle" class="lbl">10<tspan dy="-5" font-size="10">0</tspan><tspan dy="5">​</tspan></text>
+<line x1="163.3" y1="378" x2="163.3" y2="383" stroke="#232832" stroke-width="1"/>
+<text x="163.3" y="400" text-anchor="middle" class="lbl">10<tspan dy="-5" font-size="10">1</tspan><tspan dy="5">​</tspan></text>
+<line x1="248.8" y1="378" x2="248.8" y2="383" stroke="#232832" stroke-width="1"/>
+<text x="248.8" y="400" text-anchor="middle" class="lbl">10<tspan dy="-5" font-size="10">2</tspan><tspan dy="5">​</tspan></text>
+<line x1="334.4" y1="378" x2="334.4" y2="383" stroke="#232832" stroke-width="1"/>
+<text x="334.4" y="400" text-anchor="middle" class="lbl">10<tspan dy="-5" font-size="10">3</tspan><tspan dy="5">​</tspan></text>
+<line x1="420.0" y1="378" x2="420.0" y2="383" stroke="#232832" stroke-width="1"/>
+<text x="420.0" y="400" text-anchor="middle" class="lbl">10<tspan dy="-5" font-size="10">4</tspan><tspan dy="5">​</tspan></text>
+<text x="236.0" y="422" text-anchor="middle" class="lbl">Exposure dose (μC/cm², log scale)</text>
+<polyline points="61.1,374.3 87.6,366.0 114.1,300.7 140.6,218.4 167.1,129.9 193.6,94.4 220.1,92.0 246.6,92.0 273.1,92.0" fill="none" stroke="#FF7847" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="61.1" cy="374.3" r="2.8" fill="#FF7847"/>
+<circle cx="87.6" cy="366.0" r="2.8" fill="#FF7847"/>
+<circle cx="114.1" cy="300.7" r="2.8" fill="#FF7847"/>
+<circle cx="140.6" cy="218.4" r="2.8" fill="#FF7847"/>
+<circle cx="167.1" cy="129.9" r="2.8" fill="#FF7847"/>
+<circle cx="193.6" cy="94.4" r="2.8" fill="#FF7847"/>
+<circle cx="220.1" cy="92.0" r="2.8" fill="#FF7847"/>
+<circle cx="246.6" cy="92.0" r="2.8" fill="#FF7847"/>
+<circle cx="273.1" cy="92.0" r="2.8" fill="#FF7847"/>
+<text x="267.1" y="82.0" text-anchor="end" class="val halo" fill="#FF7847">He⁺ 30 keV (4.7 μC/cm²)</text>
+<polyline points="206.5,377.4 232.0,376.6 257.5,373.6 282.9,360.0 308.4,194.4 333.9,114.9 359.3,94.2 384.8,92.1 410.2,92.0" fill="none" stroke="#669DF6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="206.5" cy="377.4" r="2.8" fill="#669DF6"/>
+<circle cx="232.0" cy="376.6" r="2.8" fill="#669DF6"/>
+<circle cx="257.5" cy="373.6" r="2.8" fill="#669DF6"/>
+<circle cx="282.9" cy="360.0" r="2.8" fill="#669DF6"/>
+<circle cx="308.4" cy="194.4" r="2.8" fill="#669DF6"/>
+<circle cx="333.9" cy="114.9" r="2.8" fill="#669DF6"/>
+<circle cx="359.3" cy="94.2" r="2.8" fill="#669DF6"/>
+<circle cx="384.8" cy="92.1" r="2.8" fill="#669DF6"/>
+<circle cx="410.2" cy="92.0" r="2.8" fill="#669DF6"/>
+<text x="404.2" y="110.0" text-anchor="end" class="val halo" fill="#669DF6">e⁻ 30 keV (420 μC/cm²)</text>
+<line x1="135.3" y1="235.0" x2="302.1" y2="235.0" stroke="#F2F4F7" stroke-width="1.2" stroke-dasharray="3 3"/>
+<circle cx="135.3" cy="235.0" r="3.4" fill="#FF7847"/>
+<circle cx="302.1" cy="235.0" r="3.4" fill="#669DF6"/>
+<text x="218.7" y="227.0" text-anchor="middle" class="val halo">89.0x sensitivity shift</text>
+<text x="516" y="74" class="sub">One-sided rough-edge PSD(f) (nm³)</text>
+<line x1="516" y1="342.2" x2="888" y2="342.2" stroke="#232832" stroke-width="1"/>
+<text x="508" y="346.2" text-anchor="end" class="lbl">10<tspan dy="-5" font-size="10">-2</tspan><tspan dy="5">​</tspan></text>
+<line x1="516" y1="270.8" x2="888" y2="270.8" stroke="#232832" stroke-width="1"/>
+<text x="508" y="274.8" text-anchor="end" class="lbl">10<tspan dy="-5" font-size="10">-1</tspan><tspan dy="5">​</tspan></text>
+<line x1="516" y1="199.2" x2="888" y2="199.2" stroke="#232832" stroke-width="1"/>
+<text x="508" y="203.2" text-anchor="end" class="lbl">10<tspan dy="-5" font-size="10">0</tspan><tspan dy="5">​</tspan></text>
+<line x1="516" y1="127.8" x2="888" y2="127.8" stroke="#232832" stroke-width="1"/>
+<text x="508" y="131.8" text-anchor="end" class="lbl">10<tspan dy="-5" font-size="10">1</tspan><tspan dy="5">​</tspan></text>
+<line x1="586.4" y1="378" x2="586.4" y2="383" stroke="#232832" stroke-width="1"/>
+<text x="586.4" y="400" text-anchor="middle" class="lbl">0.03</text>
+<line x1="686.9" y1="378" x2="686.9" y2="383" stroke="#232832" stroke-width="1"/>
+<text x="686.9" y="400" text-anchor="middle" class="lbl">0.10</text>
+<line x1="787.5" y1="378" x2="787.5" y2="383" stroke="#232832" stroke-width="1"/>
+<text x="787.5" y="400" text-anchor="middle" class="lbl">0.32</text>
+<line x1="888.0" y1="378" x2="888.0" y2="383" stroke="#232832" stroke-width="1"/>
+<text x="888.0" y="400" text-anchor="middle" class="lbl">1.0</text>
+<text x="702.0" y="422" text-anchor="middle" class="lbl">Spatial frequency f (nm⁻¹, log scale)</text>
+<circle cx="536.5" cy="188.1" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="597.0" cy="209.9" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="632.4" cy="236.4" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="657.5" cy="275.1" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="677.0" cy="231.7" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="692.9" cy="223.8" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="706.4" cy="224.7" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="718.1" cy="222.3" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="728.4" cy="238.7" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="737.6" cy="266.9" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="745.9" cy="252.3" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="753.5" cy="341.1" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="760.5" cy="264.2" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="766.9" cy="314.9" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="773.0" cy="246.5" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="778.6" cy="348.1" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="783.9" cy="274.3" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="788.9" cy="341.9" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="793.6" cy="312.1" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="798.1" cy="358.1" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="802.3" cy="348.5" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="806.4" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="810.3" cy="340.9" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="814.0" cy="366.4" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="817.6" cy="330.1" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="821.0" cy="353.7" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="824.3" cy="358.6" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="827.5" cy="377.8" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="830.5" cy="351.6" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="833.5" cy="370.6" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="836.4" cy="376.1" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="839.1" cy="376.2" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="841.8" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="844.4" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="847.0" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="849.4" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="851.8" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="854.1" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="856.4" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="858.6" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="860.8" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="862.9" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="864.9" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="866.9" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="868.9" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="870.8" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="872.7" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="874.5" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="876.3" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="878.1" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="879.8" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="881.5" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="883.2" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="884.8" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="886.4" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<circle cx="888.0" cy="378.0" r="2.3" fill="#FF7847" fill-opacity="0.45"/>
+<polyline points="536.5,210.3 597.0,215.6 632.4,223.3 657.5,232.3 677.0,241.7 692.9,251.2 706.4,260.3 718.1,269.0 728.4,277.2 737.6,284.9 745.9,292.1 753.5,298.9 760.5,305.3 766.9,311.3 773.0,317.0 778.6,322.4 783.9,327.5 788.9,332.3 793.6,336.8 798.1,341.2 802.3,345.3 806.4,349.2 810.3,353.0 814.0,356.5 817.6,360.0 821.0,363.2 824.3,366.3 827.5,369.3 830.5,372.2 833.5,374.9 836.4,377.6 839.1,378.0 841.8,378.0 844.4,378.0 847.0,378.0 849.4,378.0 851.8,378.0 854.1,378.0 856.4,378.0 858.6,378.0 860.8,378.0 862.9,378.0 864.9,378.0 866.9,378.0 868.9,378.0 870.8,378.0 872.7,378.0 874.5,378.0 876.3,378.0 878.1,378.0 879.8,378.0 881.5,378.0 883.2,378.0 884.8,378.0 886.4,378.0 888.0,378.0" fill="none" stroke="#FF7847" stroke-width="2.2" stroke-linecap="round"/>
+<text x="632.4" y="213.3" class="val halo" fill="#FF7847">He⁺ 3σ 0.93 nm</text>
+<circle cx="536.5" cy="273.6" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="597.0" cy="290.4" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="632.4" cy="339.2" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="657.5" cy="289.2" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="677.0" cy="317.3" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="692.9" cy="300.4" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="706.4" cy="302.7" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="718.1" cy="310.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="728.4" cy="296.1" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="737.6" cy="322.6" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="745.9" cy="338.6" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="753.5" cy="325.2" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="760.5" cy="324.6" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="766.9" cy="345.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="773.0" cy="298.6" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="778.6" cy="334.5" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="783.9" cy="349.4" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="788.9" cy="318.9" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="793.6" cy="345.9" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="798.1" cy="337.5" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="802.3" cy="352.9" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="806.4" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="810.3" cy="350.7" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="814.0" cy="373.4" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="817.6" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="821.0" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="824.3" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="827.5" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="830.5" cy="364.6" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="833.5" cy="361.5" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="836.4" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="839.1" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="841.8" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="844.4" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="847.0" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="849.4" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="851.8" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="854.1" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="856.4" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="858.6" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="860.8" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="862.9" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="864.9" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="866.9" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="868.9" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="870.8" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="872.7" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="874.5" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="876.3" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="878.1" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="879.8" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="881.5" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="883.2" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="884.8" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="886.4" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<circle cx="888.0" cy="378.0" r="2.3" fill="#669DF6" fill-opacity="0.45"/>
+<polyline points="536.5,287.5 597.0,289.2 632.4,291.9 657.5,295.5 677.0,299.7 692.9,304.3 706.4,309.3 718.1,314.5 728.4,319.7 737.6,324.9 745.9,330.0 753.5,335.1 760.5,340.0 766.9,344.8 773.0,349.5 778.6,354.0 783.9,358.4 788.9,362.6 793.6,366.7 798.1,370.6 802.3,374.4 806.4,378.0 810.3,378.0 814.0,378.0 817.6,378.0 821.0,378.0 824.3,378.0 827.5,378.0 830.5,378.0 833.5,378.0 836.4,378.0 839.1,378.0 841.8,378.0 844.4,378.0 847.0,378.0 849.4,378.0 851.8,378.0 854.1,378.0 856.4,378.0 858.6,378.0 860.8,378.0 862.9,378.0 864.9,378.0 866.9,378.0 868.9,378.0 870.8,378.0 872.7,378.0 874.5,378.0 876.3,378.0 878.1,378.0 879.8,378.0 881.5,378.0 883.2,378.0 884.8,378.0 886.4,378.0 888.0,378.0" fill="none" stroke="#669DF6" stroke-width="2.2" stroke-linecap="round"/>
+<text x="632.4" y="309.9" class="val halo" fill="#669DF6">e⁻ 30 keV 3σ 0.31 nm</text>
+</svg>

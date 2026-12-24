@@ -8,8 +8,8 @@ authors:
     affiliation: Southern University of Science and Technology
 url: "https://climbhilltmr.github.io/"
 license: MIT
-version: 0.1.0
-date-released: "2026-12-23"
+version: 0.2.0
+date-released: "2026-12-24"
 keywords:
   - helium-ion-lithography
   - electron-beam-lithography
@@ -17,3 +17,4 @@ keywords:
   - percolation
   - line-edge-roughness
   - power-spectral-density
+  - x-ray-reflectivity

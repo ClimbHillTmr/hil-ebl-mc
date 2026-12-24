@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Command-line benchmark runner for HIL-EBL-MC literature resist simulations."""
+"""Command-line benchmark and DemoLab subtractive visual exporter for HIL-EBL-MC."""
 
 from __future__ import annotations
 
@@ -15,9 +15,11 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 from hil_ebl_mc import (  # noqa: E402
+    DEMOLAB_SKINS,
     PRESETS,
     compute_one_sided_psd,
     compute_parratt_xrr_curve,
+    export_demolab_visual_suite,
     fit_palasantzas_spectrum,
     get_resist_preset,
     measure_3d_height_field,
@@ -139,6 +141,13 @@ def main() -> int:
     parser.add_argument("--repeats", type=int, default=6)
     parser.add_argument("--seed", type=int, default=20261223)
     parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument(
+        "--visuals-dir",
+        type=Path,
+        default=None,
+        help="Optional directory to export DemoLab subtractive SVG figures and report.html",
+    )
+    parser.add_argument("--theme", choices=sorted(DEMOLAB_SKINS), default="light")
     args = parser.parse_args()
 
     summary = run_benchmark(
@@ -150,6 +159,17 @@ def main() -> int:
         repeats=args.repeats,
         seed=args.seed,
     )
+    if args.visuals_dir is not None:
+        written = export_demolab_visual_suite(
+            args.visuals_dir,
+            preset_name=args.preset,
+            ebl_keV=int(round(args.ebl_keV)),
+            histories=min(args.histories, 96),
+            seed=args.seed,
+            theme=args.theme,
+        )
+        summary["exported_visuals"] = {k: str(v.name) for k, v in written.items()}
+
     payload = json.dumps(summary, indent=2)
     if args.out is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)

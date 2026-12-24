@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hil-ebl-mc"
-version = "0.1.0"
-description = "Clean-room open-source Monte Carlo transport, 3D molecular-cluster percolation, and Parseval PSD lithography workbench comparing He+ HIL and EBL"
+version = "0.2.0"
+description = "Clean-room open-source Monte Carlo transport, 3D molecular-cluster percolation, Parseval PSD, and DemoLab subtractive visualization workbench comparing He+ HIL and EBL"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
