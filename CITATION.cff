@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "HIL-EBL-MC: Clean-Room Helium-Ion vs Electron-Beam Monte Carlo & 3D Percolation Lithography Workbench"
+message: "If you use this software in academic research or teaching, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: Guo
+    given-names: Qi
+    affiliation: Southern University of Science and Technology
+url: "https://climbhilltmr.github.io/"
+license: MIT
+version: 0.1.0
+date-released: "2026-12-23"
+keywords:
+  - helium-ion-lithography
+  - electron-beam-lithography
+  - monte-carlo-simulation
+  - percolation
+  - line-edge-roughness
+  - power-spectral-density

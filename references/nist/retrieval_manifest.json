@@ -1,0 +1,110 @@
+[
+  {
+    "file": "astar_H.html",
+    "url": "https://physics.nist.gov/cgi-bin/Star/ap_table-t.pl",
+    "form": {
+      "matno": "001",
+      "Energies": "0.001\n0.0015\n0.002\n0.003\n0.005\n0.007\n0.01\n0.015\n0.02\n0.03\n0.05\n0.07\n0.1\n0.15\n0.2",
+      "ShowDefault": "on",
+      "prog": "ASTAR"
+    },
+    "status": 200,
+    "bytes": 12376,
+    "sha256": "c163106973040108ee549af0b08fd7c1b3f005552fa889000e82ab299ec9adca",
+    "retrieved": "2026-10-29T08:49:10.857757Z"
+  },
+  {
+    "file": "astar_C_amorphous.html",
+    "url": "https://physics.nist.gov/cgi-bin/Star/ap_table-t.pl",
+    "form": {
+      "matno": "006",
+      "Energies": "0.001\n0.0015\n0.002\n0.003\n0.005\n0.007\n0.01\n0.015\n0.02\n0.03\n0.05\n0.07\n0.1\n0.15\n0.2",
+      "ShowDefault": "on",
+      "prog": "ASTAR"
+    },
+    "status": 200,
+    "bytes": 12376,
+    "sha256": "8b665dfcecb28c3fedd679a5423ec58419679e2d8c75334450ae7bb3f878999b",
+    "retrieved": "2026-10-29T08:49:11.909685Z"
+  },
+  {
+    "file": "astar_O.html",
+    "url": "https://physics.nist.gov/cgi-bin/Star/ap_table-t.pl",
+    "form": {
+      "matno": "008",
+      "Energies": "0.001\n0.0015\n0.002\n0.003\n0.005\n0.007\n0.01\n0.015\n0.02\n0.03\n0.05\n0.07\n0.1\n0.15\n0.2",
+      "ShowDefault": "on",
+      "prog": "ASTAR"
+    },
+    "status": 200,
+    "bytes": 12376,
+    "sha256": "5b1b1b39b76341304af2421925a04f590ba48343e83b9a76681ffc9b3c3cdf59",
+    "retrieved": "2026-10-29T08:49:13.354265Z"
+  },
+  {
+    "file": "astar_Si.html",
+    "url": "https://physics.nist.gov/cgi-bin/Star/ap_table-t.pl",
+    "form": {
+      "matno": "014",
+      "Energies": "0.001\n0.0015\n0.002\n0.003\n0.005\n0.007\n0.01\n0.015\n0.02\n0.03\n0.05\n0.07\n0.1\n0.15\n0.2",
+      "ShowDefault": "on",
+      "prog": "ASTAR"
+    },
+    "status": 200,
+    "bytes": 12376,
+    "sha256": "d4256bbbf49bdf3011e6923f000575a3feb109f969b14d3707acaddd58d965e9",
+    "retrieved": "2026-10-29T08:49:15.772640Z"
+  },
+  {
+    "file": "estar_H.html",
+    "url": "https://physics.nist.gov/cgi-bin/Star/e_table-t.pl",
+    "form": {
+      "matno": "001",
+      "Energies": "0.001\n0.0015\n0.002\n0.003\n0.005\n0.007\n0.01\n0.015\n0.02\n0.03\n0.05\n0.07\n0.1\n0.15\n0.2",
+      "ShowDefault": "on"
+    },
+    "status": 200,
+    "bytes": 7922,
+    "sha256": "826dbb47fa6131e0281f74f3d86dfff9b7a6ad9d712ae89587cc1825f587960d",
+    "retrieved": "2026-10-29T08:49:16.788401Z"
+  },
+  {
+    "file": "estar_C_amorphous.html",
+    "url": "https://physics.nist.gov/cgi-bin/Star/e_table-t.pl",
+    "form": {
+      "matno": "006",
+      "Energies": "0.001\n0.0015\n0.002\n0.003\n0.005\n0.007\n0.01\n0.015\n0.02\n0.03\n0.05\n0.07\n0.1\n0.15\n0.2",
+      "ShowDefault": "on"
+    },
+    "status": 200,
+    "bytes": 7922,
+    "sha256": "cff6942c7d782669f77fcffd048e8101e5d63bd7c7396445a920c5e155bb1605",
+    "retrieved": "2026-10-29T08:49:17.841225Z"
+  },
+  {
+    "file": "estar_O.html",
+    "url": "https://physics.nist.gov/cgi-bin/Star/e_table-t.pl",
+    "form": {
+      "matno": "008",
+      "Energies": "0.001\n0.0015\n0.002\n0.003\n0.005\n0.007\n0.01\n0.015\n0.02\n0.03\n0.05\n0.07\n0.1\n0.15\n0.2",
+      "ShowDefault": "on"
+    },
+    "status": 200,
+    "bytes": 7922,
+    "sha256": "8a3cce725396d98d61f1e7f456474fdf6747e82759e99dee4fbf52b4298a85d4",
+    "retrieved": "2026-10-29T08:49:18.889307Z"
+  },
+  {
+    "file": "estar_Si.html",
+    "url": "https://physics.nist.gov/cgi-bin/Star/e_table-t.pl",
+    "form": {
+      "matno": "014",
+      "Energies": "0.001\n0.0015\n0.002\n0.003\n0.005\n0.007\n0.01\n0.015\n0.02\n0.03\n0.05\n0.07\n0.1\n0.15\n0.2",
+      "ShowDefault": "on"
+    },
+    "status": 200,
+    "bytes": 7922,
+    "sha256": "b6c4b77cb045d41db1d564ea43d25389ca76d9e8fba52ca597d493bb55d86abf",
+    "retrieved": "2026-10-29T08:49:20.986736Z"
+  }
+]

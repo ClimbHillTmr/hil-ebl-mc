@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HIL-EBL-MC · He+ Ion vs Electron-Beam Monte Carlo &amp; 3D Percolation Workbench</title>
+  <meta name="description" content="Clean-room open-source browser workbench comparing 30 keV He+ helium-ion lithography (HIL) and 30/100 keV electron-beam lithography (EBL): Monte Carlo tracks, 3D cluster percolation, Tanaka-Mack collapse gate, and Parseval rough-edge PSD(f).">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (() => {
+      let theme = 'light';
+      try {
+        const saved = localStorage.getItem('hil-ebl-theme');
+        if (saved === 'light' || saved === 'dark') {
+          theme = saved;
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          theme = 'dark';
+        }
+      } catch {}
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<div class="workbench-shell">
+  <header class="topbar">
+    <div class="brand-group">
+      <span class="brand-badge">HIL-EBL-MC · v0.1.0</span>
+      <span class="brand-title" data-zh="氦离子束 (He⁺) vs 电子束 (e⁻) 蒙特卡洛与三维团簇逾渗工作台" data-en="He⁺ Ion vs Electron-Beam Monte Carlo &amp; 3D Percolation Workbench">氦离子束 (He⁺) vs 电子束 (e⁻) 蒙特卡洛与三维团簇逾渗工作台</span>
+      <span id="latency-pill" class="latency-pill">Float64 Ready</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="btn-refs" class="btn" data-zh="文献基准与 DOI" data-en="Literature &amp; DOIs">文献基准与 DOI</button>
+      <button type="button" id="btn-lang" class="btn" aria-label="Switch language">EN</button>
+      <button type="button" id="btn-theme" class="btn" data-zh="昼/夜" data-en="Theme">昼/夜</button>
+      <a class="btn" href="https://climbhilltmr.github.io/" target="_blank" rel="noopener noreferrer" data-zh="学术主页 ↗" data-en="Homepage ↗">学术主页 ↗</a>
+    </div>
+  </header>
+
+  <main class="workbench-main">
+    <aside class="inspector" aria-label="Simulation parameters">
+      <div class="ctrl-section">
+        <div class="sec-head">
+          <span data-zh="1. 公开文献抗蚀剂预设" data-en="1. Literature Resist Preset">1. 公开文献抗蚀剂预设</span>
+        </div>
+        <div class="preset-cards" id="preset-group">
+          <button type="button" class="seg-btn active" data-preset="hsq">HSQ<small>H₈Si₈O₁₂</small></button>
+          <button type="button" class="seg-btn" data-preset="sn12_oxo">Sn₁₂-Oxo<small>Sn₁₂ Cage</small></button>
+          <button type="button" class="seg-btn" data-preset="pmma">PMMA<small>(C₅H₈O₂)ₙ</small></button>
+        </div>
+        <div id="preset-meta" class="preset-meta">ρ = 1.40 g/cm³ · a₀ = 0.80 nm · 8 Si–H</div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="sec-head">
+          <span data-zh="2. 束流对比与观测视场" data-en="2. Beam Pair &amp; Spatial View">2. 束流对比与观测视场</span>
+        </div>
+        <div class="seg-row" id="beam-group">
+          <button type="button" class="seg-btn active" data-ebl="30">He⁺ 30 vs e⁻ 30 kV</button>
+          <button type="button" class="seg-btn" data-ebl="100">He⁺ 30 vs e⁻ 100 kV</button>
+        </div>
+        <div class="seg-row" id="zoom-group">
+          <button type="button" class="seg-btn active" data-zoom="nano" data-zh="纳米界面 (±45 nm)" data-en="Nanoscale (±45 nm)">纳米界面 (±45 nm)</button>
+          <button type="button" class="seg-btn" data-zoom="macro" data-zh="全栈背散射梨形区" data-en="Full-Stack Plume">全栈背散射梨形区</button>
+        </div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="sec-head">
+          <span data-zh="3. 薄膜几何与前向剂量" data-en="3. Film Geometry &amp; Forward Dose">3. 薄膜几何与前向剂量</span>
+        </div>
+        <label class="slider-block">
+          <span class="slider-head">
+            <span data-zh="抗蚀剂膜厚 h" data-en="Film Thickness h">抗蚀剂膜厚 h</span>
+            <span id="val-thickness" class="slider-val">25 nm</span>
+          </span>
+          <input id="inp-thickness" type="range" min="15" max="40" step="1" value="25">
+        </label>
+        <label class="slider-block">
+          <span class="slider-head">
+            <span data-zh="名义写入线宽 W" data-en="Target CAD Width W">名义写入线宽 W</span>
+            <span id="val-width" class="slider-val">8 nm</span>
+          </span>
+          <input id="inp-width" type="range" min="2" max="20" step="1" value="8">
+        </label>
+        <label class="slider-block">
+          <span class="slider-head">
+            <span data-zh="泛光锚定剂量倍数" data-en="Operating Dose Mult.">泛光锚定剂量倍数</span>
+            <span id="val-dose" class="slider-val">3.0 × D₈₅</span>
+          </span>
+          <input id="inp-dose" type="range" min="1.4" max="5.0" step="0.2" value="3.0">
+        </label>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="sec-head">
+          <span data-zh="4. 随机种子与数据导出" data-en="4. PRNG Seed &amp; Exports">4. 随机种子与数据导出</span>
+        </div>
+        <div class="seed-row">
+          <input id="inp-seed" class="seed-input" type="number" min="1" max="99999999" value="20261223" aria-label="PRNG Seed">
+          <button type="button" id="btn-reseed" class="btn primary" data-zh="重采样 ↻" data-en="Re-seed ↻">重采样 ↻</button>
+        </div>
+        <div class="export-row">
+          <button type="button" id="btn-svg" class="btn">SVG</button>
+          <button type="button" id="btn-csv" class="btn">CSV</button>
+          <button type="button" id="btn-json" class="btn">JSON</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="stage">
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <span class="kpi-label" data-zh="内禀半厚灵敏度比 (D₅₀ e⁻ / He⁺)" data-en="Intrinsic D₅₀ Sensitivity (e⁻ / He⁺)">内禀半厚灵敏度比 (D₅₀ e⁻ / He⁺)</span>
+          <span id="kpi-sens" class="kpi-value">--</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label" data-zh="硅衬底背散射份额 (η_He vs η_e)" data-en="Si Backscatter Fraction (η_He vs η_e)">硅衬底背散射份额 (η_He vs η_e)</span>
+          <span id="kpi-bs" class="kpi-value">--</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label" data-zh="三维逾渗实现线宽 CD (He⁺ | e⁻)" data-en="Realized 3D Gel CD (He⁺ | e⁻)">三维逾渗实现线宽 CD (He⁺ | e⁻)</span>
+          <span id="kpi-cd" class="kpi-value">--</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label" data-zh="无偏 3σ LER 与毛细判据 Λ_cap" data-en="Unbiased 3σ LER &amp; Capillary Λ_cap">无偏 3σ LER 与毛细判据 Λ_cap</span>
+          <span id="kpi-ler" class="kpi-value">--</span>
+        </div>
+      </div>
+
+      <div class="panel-grid">
+        <article class="panel">
+          <div class="panel-head">
+            <span class="panel-title" data-zh="a · 离散电离轨迹与次级电子级联 (x–z)" data-en="a · Discrete Ionization Tracks &amp; SE Cascades (x–z)">a · 离散电离轨迹与次级电子级联 (x–z)</span>
+            <span class="panel-legend">
+              <span><i class="dot hil"></i>He⁺</span>
+              <span><i class="dot ebl"></i>e⁻</span>
+              <span><i class="dot se"></i>SE/δ</span>
+              <span><i class="dot bs"></i>Si BS</span>
+            </span>
+          </div>
+          <div class="canvas-wrap"><canvas id="cv-tracks"></canvas></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <span class="panel-title" data-zh="b · 三维团簇逾渗凝胶形貌 (XY 顶视 &amp; XZ 剖面)" data-en="b · 3D Cluster Percolation Gel (XY Top &amp; XZ Cross-Section)">b · 三维团簇逾渗凝胶形貌 (XY 顶视 &amp; XZ 剖面)</span>
+            <span id="morph-badge" class="panel-legend">--</span>
+          </div>
+          <div class="canvas-wrap"><canvas id="cv-morph"></canvas></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <span class="panel-title" data-zh="c · 泛光三维逾渗留膜率 NRT(D) 与粒子预算" data-en="c · Flood 3D Percolation NRT(D) &amp; Particle Budget">c · 泛光三维逾渗留膜率 NRT(D) 与粒子预算</span>
+            <span id="nrt-badge" class="panel-legend">--</span>
+          </div>
+          <div class="canvas-wrap"><canvas id="cv-nrt"></canvas></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <span class="panel-title" data-zh="d · Parseval 单边边缘功率谱 PSD(f) 与无偏拟合" data-en="d · Parseval One-Sided Rough-Edge PSD(f) &amp; Palasantzas Fit">d · Parseval 单边边缘功率谱 PSD(f) 与无偏拟合</span>
+            <span id="psd-badge" class="panel-legend">--</span>
+          </div>
+          <div class="canvas-wrap"><canvas id="cv-psd"></canvas></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <span id="status-summary">Clean-Room Float64 Client-Side Engine · MIT License</span>
+    <span>
+      <span data-zh="纯浏览器本地内存计算 · 零服务器上传 · " data-en="100% In-Browser Memory · Zero Server Uploads · ">纯浏览器本地内存计算 · 零服务器上传 · </span>
+      <a href="https://github.com/ClimbHillTmr" target="_blank" rel="noopener noreferrer">GitHub @ClimbHillTmr ↗</a>
+    </span>
+  </footer>
+</div>
+
+<dialog id="refs-dialog" aria-labelledby="refs-title">
+  <div class="modal-head">
+    <h2 id="refs-title" data-zh="公开文献物理基准与 Clean-Room 边界" data-en="Published Literature Benchmarks &amp; Clean-Room Scope">公开文献物理基准与 Clean-Room 边界</h2>
+    <button type="button" id="btn-close-refs" class="btn">✕</button>
+  </div>
+  <ul class="ref-list">
+    <li><strong>He⁺ Ion-Induced Secondary Electrons &amp; Stopping:</strong> Huh, Cho &amp; Joy, <em>Ultramicroscopy</em> <strong>168</strong>, 28–33 (2016) · <a href="https://doi.org/10.1016/j.ultramic.2016.05.010" target="_blank" rel="noopener noreferrer">DOI: 10.1016/j.ultramic.2016.05.010</a></li>
+    <li><strong>Molecular-Scale 3D Metal-Oxo Cluster Percolation:</strong> Fernández Míguez, Bobbert &amp; Coehoorn, <em>J. Appl. Phys.</em> <strong>136</strong>, 235702 (2024) · <a href="https://doi.org/10.1063/5.0239120" target="_blank" rel="noopener noreferrer">DOI: 10.1063/5.0239120</a></li>
+    <li><strong>Sub-10 nm He⁺ FIB &amp; Ultrathin HSQ Lithography:</strong> Sidorkin et al., <em>JVST B</em> <strong>27</strong>, L18 (2009); Winston et al., <em>JVST B</em> <strong>27</strong>, 2702 (2009); Zhuang et al., <em>Nanotechnology</em> <strong>35</strong>, 495301 (2024) · <a href="https://doi.org/10.1088/1361-6528/ad6e88" target="_blank" rel="noopener noreferrer">DOI: 10.1088/1361-6528/ad6e88</a></li>
+    <li><strong>Stochastic Shot-Noise &amp; Parseval Unbiased PSD(f):</strong> Kozawa, <em>JJAP</em> <strong>51</strong>, 086504 (2012) · <a href="https://doi.org/10.1143/JJAP.51.086504" target="_blank" rel="noopener noreferrer">DOI: 10.1143/JJAP.51.086504</a>; Palasantzas, <em>Phys. Rev. B</em> <strong>48</strong>, 14472 (1993).</li>
+    <li><strong>Elemental Stopping Powers:</strong> <a href="https://physics.nist.gov/PhysRefData/Star/Text/intro.html" target="_blank" rel="noopener noreferrer">NIST ESTAR &amp; ASTAR Star Database</a> (ICRU Report 37).</li>
+  </ul>
+  <div class="modal-note" data-zh="Clean-Room 声明：本工具遵循 MIT 开源许可，所有散射截面、三维团簇逾渗与粗糙度功率谱均依据上述公开发表文献独立编写，仅用于物理机制教学与前向趋势探索，不含任何未公开实验数据或晶圆厂私有工艺配方。" data-en="Clean-Room Notice: MIT licensed. All scattering cross-sections, 3D percolation solvers, and PSD spectral routines are independently implemented from published academic literature for mechanistic exploration, containing zero proprietary experimental records or foundry process recipes.">Clean-Room 声明：本工具遵循 MIT 开源许可，所有散射截面、三维团簇逾渗与粗糙度功率谱均依据上述公开发表文献独立编写，仅用于物理机制教学与前向趋势探索，不含任何未公开实验数据或晶圆厂私有工艺配方。</div>
+</dialog>
+</body>
+</html>
