@@ -29,7 +29,7 @@ from hil_ebl_mc import (  # noqa: E402
 )
 
 
-def run_benchmark(
+def run_benchmark_with_artifacts(
     preset_name: str = "hsq",
     thickness_nm: float | None = None,
     ebl_energy_keV: float = 30.0,
@@ -37,12 +37,19 @@ def run_benchmark(
     histories: int = 120,
     repeats: int = 6,
     seed: int = 20261223,
-) -> dict:
+) -> tuple[dict, dict]:
+    """Run the full benchmark once and return ``(summary_dict, visual_artifacts)``."""
     spec = get_resist_preset(preset_name)
     h_nm = spec.default_thickness_nm if thickness_nm is None else float(thickness_nm)
 
     he_bank = simulate_event_bank(
-        "He", histories, preset=spec, film_thickness_nm=h_nm, E0_eV=30000.0, seed=seed
+        "He",
+        histories,
+        preset=spec,
+        film_thickness_nm=h_nm,
+        E0_eV=30000.0,
+        seed=seed,
+        record_full_stack=True,
     )
     e_bank = simulate_event_bank(
         "e",
@@ -51,6 +58,7 @@ def run_benchmark(
         film_thickness_nm=h_nm,
         E0_eV=ebl_energy_keV * 1000.0,
         seed=seed + 100,
+        record_full_stack=True,
     )
 
     he_nrt = simulate_nrt_contrast_curve(
@@ -61,9 +69,14 @@ def run_benchmark(
     )
 
     line_summary = {}
-    for label, bank, nrt, b_off in [
-        ("HIL_30keV", he_bank, he_nrt, 0),
-        (f"EBL_{int(ebl_energy_keV)}keV", e_bank, e_nrt, 500),
+    rep_lines = {}
+    rep_mets = {}
+    psd_bundles = {}
+    freqs_shared = None
+
+    for label, key, bank, nrt, b_off in [
+        ("HIL_30keV", "he", he_bank, he_nrt, 0),
+        (f"EBL_{int(ebl_energy_keV)}keV", "e", e_bank, e_nrt, 500),
     ]:
         d85 = nrt["d_85_particles_nm2"] or (0.45 if label.startswith("HIL") else 25.0)
         fluence = 3.0 * float(d85)
@@ -84,6 +97,9 @@ def run_benchmark(
                 film_thickness_nm=h_nm,
                 assoc_width_nm=max(6.0, cad_width_nm + 4.0),
             )
+            if rep == 0:
+                rep_lines[key] = sim
+                rep_mets[key] = met
             collapse_flags.append(1.0 if sim["capillary_collapse_risk"] else 0.0)
             if met["intact_t2"]:
                 cds.append(met["cd_nm"])
@@ -92,11 +108,16 @@ def run_benchmark(
                 freqs_ref = fl
                 psds.append(0.5 * (pl + pr))
 
+        mean_psd = np.mean(psds, axis=0) if psds else None
         psd_fit = (
-            fit_palasantzas_spectrum(freqs_ref, np.mean(psds, axis=0))
-            if (psds and freqs_ref is not None)
+            fit_palasantzas_spectrum(freqs_ref, mean_psd)
+            if (mean_psd is not None and freqs_ref is not None)
             else None
         )
+        if freqs_ref is not None:
+            freqs_shared = freqs_ref
+        psd_bundles[key] = (mean_psd, psd_fit)
+
         line_summary[label] = {
             "fluence_particles_nm2": fluence,
             "fluence_uC_cm2": fluence * 16.02176634,
@@ -111,7 +132,7 @@ def run_benchmark(
     d50_he = he_nrt["d_50_uC_cm2"]
     d50_e = e_nrt["d_50_uC_cm2"]
     xrr = compute_parratt_xrr_curve(spec, film_thickness_nm=h_nm)
-    return {
+    summary = {
         "preset": spec.key,
         "formula": spec.formula,
         "film_thickness_nm": h_nm,
@@ -129,6 +150,43 @@ def run_benchmark(
         "xrr_critical_angle_deg": xrr["critical_angle_theta_c_deg"],
         "forward_lines": line_summary,
     }
+    artifacts = {
+        "he_bank": he_bank,
+        "e_bank": e_bank,
+        "he_nrt": he_nrt,
+        "e_nrt": e_nrt,
+        "he_line": rep_lines["he"],
+        "e_line": rep_lines["e"],
+        "he_met": rep_mets["he"],
+        "e_met": rep_mets["e"],
+        "freqs": freqs_shared,
+        "he_psd": psd_bundles["he"][0],
+        "he_fit": psd_bundles["he"][1],
+        "e_psd": psd_bundles["e"][0],
+        "e_fit": psd_bundles["e"][1],
+    }
+    return summary, artifacts
+
+
+def run_benchmark(
+    preset_name: str = "hsq",
+    thickness_nm: float | None = None,
+    ebl_energy_keV: float = 30.0,
+    cad_width_nm: float = 8.0,
+    histories: int = 120,
+    repeats: int = 6,
+    seed: int = 20261223,
+) -> dict:
+    summary, _ = run_benchmark_with_artifacts(
+        preset_name=preset_name,
+        thickness_nm=thickness_nm,
+        ebl_energy_keV=ebl_energy_keV,
+        cad_width_nm=cad_width_nm,
+        histories=histories,
+        repeats=repeats,
+        seed=seed,
+    )
+    return summary
 
 
 def main() -> int:
@@ -150,7 +208,7 @@ def main() -> int:
     parser.add_argument("--theme", choices=sorted(DEMOLAB_SKINS), default="light")
     args = parser.parse_args()
 
-    summary = run_benchmark(
+    summary, artifacts = run_benchmark_with_artifacts(
         preset_name=args.preset,
         thickness_nm=args.thickness_nm,
         ebl_energy_keV=args.ebl_keV,
@@ -164,9 +222,11 @@ def main() -> int:
             args.visuals_dir,
             preset_name=args.preset,
             ebl_keV=int(round(args.ebl_keV)),
-            histories=min(args.histories, 96),
+            cad_width_nm=args.cad_nm,
+            histories=args.histories,
             seed=args.seed,
             theme=args.theme,
+            precomputed=artifacts,
         )
         summary["exported_visuals"] = {k: str(v.name) for k, v in written.items()}
 

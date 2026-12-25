@@ -265,11 +265,13 @@ def fit_palasantzas_spectrum(
     ub = np.array([math.log(1e4), math.log(40.0), 1.00, math.log(max(float(p.max()), 1e-5))])
     x0 = np.clip(x0, lb + 1e-4, ub - 1e-4)
     log_p = np.log(np.maximum(p, 1e-12))
+    raw_w = 1.0 / np.sqrt(np.maximum(f, df))
+    log_weights = raw_w / max(float(np.mean(raw_w)), 1e-12)
 
     def residuals(theta):
         nf = math.exp(theta[3]) if subtract_hf_noise else 0.0
         model = palasantzas_psd(f, math.exp(theta[0]), math.exp(theta[1]), theta[2]) + nf
-        return np.log(np.maximum(model, 1e-12)) - log_p
+        return log_weights * (np.log(np.maximum(model, 1e-12)) - log_p)
 
     opt = least_squares(residuals, x0, bounds=(lb, ub), max_nfev=800)
     psd0_fit = float(math.exp(opt.x[0]))

@@ -45,5 +45,12 @@ def test_export_demolab_visual_suite_end_to_end(tmp_path: Path):
         assert "\u2014" not in text
         if path.suffix == ".svg":
             assert 'fill="#FFFFFF"' in text
+            # Ensure .val/.sub do not hardcode fill and override accent classes
+            assert ".val { font-size: 13px; font-weight: 600; fill:" not in text
         else:
             assert "<table>" in text and "Sources:" in text
+
+    casc_svg = written["01_ionization_cascades"].read_text(encoding="utf-8")
+    # Ensure clip-path tracks are present and penetrate well beyond resist bottom (z=25 nm -> y~191)
+    assert "clip-cascade-0" in casc_svg
+    assert ",402.0" in casc_svg

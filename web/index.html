@@ -71,9 +71,9 @@
                 <circle cx="118" cy="98" r="2.3" class="leader-dot"/>
               </svg>
               <span class="cutaway-note note-tl" data-zh="静电准直孔径" data-en="Aperture lens">静电准直孔径</span>
-              <span class="cutaway-note note-tr" id="cutout-probe">He⁺ 30 keV</span>
+              <span class="cutaway-note note-tr" id="cutout-probe">He⁺ 30 / e⁻ 30 keV</span>
               <span class="cutaway-note note-br" id="cutout-film">HSQ 25 nm</span>
-              <span class="cutaway-note note-bl" id="cutout-si">Si · η 2.5%</span>
+              <span class="cutaway-note note-bl" id="cutout-si">Si (100)</span>
             </div>
           </div>
 
@@ -208,7 +208,7 @@
             <div class="benchmarks-pane">
               <div class="bench-block">
                 <h2 data-zh="对比公开发表文献中的三类抗蚀剂物理基准（点击任意行切换体系）" data-en="Compare published open-literature resist benchmarks (click any row to activate)">对比公开发表文献中的三类抗蚀剂物理基准（点击任意行切换体系）</h2>
-                <p class="bench-prose" data-zh="所有密度、团簇晶格常数 a₀、反应位点与介电参数均源自同行评审文献与公开 NIST ESTAR/ASTAR 表，在本地浏览器双精度内存中实时计算。" data-en="All densities, cluster lattice pitches a₀, reactive sites, and stopping tables derive strictly from peer-reviewed publications and archived NIST tables, evaluated in local Float64 memory.">所有密度、团簇晶格常数 a₀、反应位点与介电参数均源自同行评审文献与公开 NIST ESTAR/ASTAR 表，在本地浏览器双精度内存中实时计算。</p>
+                <p class="bench-prose" data-zh="所有密度、团簇晶格常数 a₀、反应位点与介电参数均源自同行评审文献与公开 NIST ESTAR/ASTAR 表。浏览器端运行轻量化双精度客户端近似以便即时交互；完整 Woodcock 逐事件离散电离输运与 Parseval 拟合请使用下方 Python CLI 复现。" data-en="All densities, cluster lattice pitches a₀, reactive sites, and stopping tables derive strictly from peer-reviewed publications and archived NIST tables. The browser workbench runs a fast client-side Float64 approximation for interactive exploration; run the Python CLI below for full Woodcock event-by-event discrete ionization transport.">所有密度、团簇晶格常数 a₀、反应位点与介电参数均源自同行评审文献与公开 NIST ESTAR/ASTAR 表。浏览器端运行轻量化双精度客户端近似以便即时交互；完整 Woodcock 逐事件离散电离输运与 Parseval 拟合请使用下方 Python CLI 复现。</p>
                 <div class="table-scroll">
                   <table class="demolab-table">
                     <thead>
@@ -271,7 +271,7 @@
       <li><strong>Elasto-capillary rinse collapse criterion:</strong> Tanaka, Morigami &amp; Atoda, <em>Jpn. J. Appl. Phys.</em> <strong>32</strong>, 6059 (1993) · <a href="https://doi.org/10.1143/JJAP.32.6059" target="_blank" rel="noopener noreferrer">10.1143/JJAP.32.6059</a></li>
       <li><strong>Unbiased rough-edge power spectrum and Parratt XRR:</strong> Palasantzas, <em>Phys. Rev. B</em> <strong>48</strong>, 14472 (1993); Parratt, <em>Phys. Rev.</em> <strong>95</strong>, 359 (1954); NIST ESTAR/ASTAR stopping database.</li>
     </ul>
-    <p class="dialog-note" data-zh="净室合规声明：HIL-EBL-MC v0.2.0 采用 MIT 许可，仅使用公开发表文献参数与公开 NIST 阻止本领表，不含任何未发表晶体结构或专有实验数据。" data-en="Clean-room notice: HIL-EBL-MC v0.2.0 is MIT licensed and parameterized strictly from peer-reviewed publications and public NIST stopping tables.">净室合规声明：HIL-EBL-MC v0.2.0 采用 MIT 许可，仅使用公开发表文献参数与公开 NIST 阻止本领表，不含任何未发表晶体结构或专有实验数据。</p>
+    <p class="dialog-note" data-zh="净室合规声明：HIL-EBL-MC v0.2.0 采用 MIT 许可，仅使用公开发表文献参数与公开 NIST 阻止本领表，不含任何未发表晶体结构或专有实验数据。注：浏览器端为快速近似模拟，定量基准以 Python CLI 输出为准。" data-en="Clean-room notice: HIL-EBL-MC v0.2.0 is MIT licensed and parameterized strictly from peer-reviewed publications and public NIST stopping tables. Note: the browser workbench runs a fast client-side approximation; use the Python CLI for quantitative Woodcock discrete-event benchmarks.">净室合规声明：HIL-EBL-MC v0.2.0 采用 MIT 许可，仅使用公开发表文献参数与公开 NIST 阻止本领表，不含任何未发表晶体结构或专有实验数据。注：浏览器端为快速近似模拟，定量基准以 Python CLI 输出为准。</p>
   </dialog>
 </body>
 </html>

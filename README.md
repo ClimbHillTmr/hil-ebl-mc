@@ -10,7 +10,7 @@ The interactive web workbench (`web/`) and programmatic vector figure exporter (
 
 ![Matte keynote dark sensitivity shift and Parseval PSD](docs/assets/00_keynote_dark_sensitivity_psd.svg)
 
-*Matte keynote dark (`#0B0D11`) theme rendering the ~90x half-thickness gelation sensitivity shift and Parseval-calibrated rough-edge power spectrum.*
+*Matte keynote dark (`#0B0D11`) theme rendering the 66x half-thickness gelation sensitivity shift and Parseval-calibrated rough-edge power spectrum.*
 
 ## Subtractive Physics Visual Suite (`hil_ebl_mc.visuals`)
 

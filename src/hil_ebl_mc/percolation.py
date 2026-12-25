@@ -173,6 +173,8 @@ def _percolate_3d_lattice(
     p_site = np.clip(1.0 - np.exp(-mean_hits / n_sites), 0.0, 1.0)
     activated_counts = rng.binomial(n_sites, p_site)
     frac = activated_counts / float(n_sites)
+    eligible = activated_counts >= 2
+    frac_eff = np.where(eligible, frac, 0.0)
 
     n_nodes = nz * ny * nx
     node_idx = np.arange(n_nodes, dtype=np.int32).reshape((nz, ny, nx))
@@ -196,8 +198,8 @@ def _percolate_3d_lattice(
         if periodic_xy:
             src = node_idx[z_src, :, :]
             dst = np.roll(np.roll(node_idx[z_dst, :, :], -dy, axis=1), -dx, axis=2)
-            f_src = frac[z_src, :, :]
-            f_dst = np.roll(np.roll(frac[z_dst, :, :], -dy, axis=1), -dx, axis=2)
+            f_src = frac_eff[z_src, :, :]
+            f_dst = np.roll(np.roll(frac_eff[z_dst, :, :], -dy, axis=1), -dx, axis=2)
         else:
             y_src = slice(0, ny - dy) if dy >= 0 else slice(-dy, ny)
             y_dst = slice(dy, ny) if dy >= 0 else slice(0, ny + dy)
@@ -205,8 +207,8 @@ def _percolate_3d_lattice(
             x_dst = slice(dx, nx) if dx >= 0 else slice(0, nx + dx)
             src = node_idx[z_src, y_src, x_src]
             dst = node_idx[z_dst, y_dst, x_dst]
-            f_src = frac[z_src, y_src, x_src]
-            f_dst = frac[z_dst, y_dst, x_dst]
+            f_src = frac_eff[z_src, y_src, x_src]
+            f_dst = frac_eff[z_dst, y_dst, x_dst]
 
         jitter_mod = np.clip(
             1.0 + rng.normal(0.0, params.amorphous_jitter_fraction, size=f_src.shape), 0.45, 1.55
@@ -256,9 +258,9 @@ def _percolate_3d_lattice(
         bond_degree = np.zeros((nz, ny, nx), dtype=np.int32)
 
     labels_3d = labels.reshape((nz, ny, nx))
-    bottom_grafted = frac[-1, :, :] >= (2.0 / n_sites)
+    bottom_grafted = eligible[-1, :, :]
     anchored_ids = set(np.unique(labels_3d[-1, :, :][bottom_grafted]).tolist())
-    retained_3d = np.isin(labels_3d, list(anchored_ids)) & (activated_counts >= 2)
+    retained_3d = np.isin(labels_3d, list(anchored_ids)) & eligible
     unanchored_gel = (~retained_3d) & (bond_degree >= 3)
 
     return {

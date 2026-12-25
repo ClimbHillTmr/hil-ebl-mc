@@ -392,36 +392,13 @@ class EventTransportEngine:
         stack_eng: list | None = None,
         branch_xz: list | None = None,
     ) -> tuple[float, float, float]:
-        if kinetic_eV < 180.0:
-            return _track_low_energy_electron(
-                start_pos,
-                kinetic_eV,
-                self.layers,
-                self.film_wf,
-                self.film_gap,
-                rng,
-                film_pts,
-                film_eng,
-                film_ch,
-                stack_xz=stack_xz,
-                stack_eng=stack_eng,
-                branch_xz=branch_xz,
-            )
-
-        pos = start_pos.copy()
-        if branch_xz is not None and pos[2] <= 110.0:
-            branch_xz.append((float(pos[0]), float(pos[2])))
-        direction = start_dir.copy()
-        energy = float(kinetic_eV)
+        pending: list[tuple[np.ndarray, np.ndarray, float, list | None]] = [
+            (start_pos.copy(), start_dir.copy(), float(kinetic_eV), branch_xz)
+        ]
         esc_top, esc_bot, sub_dep = 0.0, 0.0, 0.0
 
-        li = 0
-        for idx, lyr in enumerate(self.layers):
-            if lyr.z_start <= pos[2] < lyr.z_end:
-                li = idx
-                break
-
-        for _ in range(50000):
+        while pending:
+            pos, direction, energy, cur_branch = pending.pop()
             if energy < 180.0:
                 et, eb, sd = _track_low_energy_electron(
                     pos,
@@ -435,83 +412,133 @@ class EventTransportEngine:
                     film_ch,
                     stack_xz=stack_xz,
                     stack_eng=stack_eng,
-                    branch_xz=branch_xz,
+                    branch_xz=cur_branch,
                 )
-                return esc_top + et, esc_bot + eb, sub_dep + sd
-
-            lyr = self.layers[li]
-            tbl = self.electron_tables[li]
-            el_r, inel_r = tbl.rates(energy)
-            maj = max((el_r + inel_r) * self.majorant_multiplier, 1e-9)
-            ds = float(rng.exponential(1.0 / maj))
-            cz = direction[2]
-            boundary = lyr.z_end if cz > 0 else lyr.z_start
-            bd = max(0.0, (boundary - pos[2]) / cz) if abs(cz) > 1e-14 else math.inf
-            if ds >= bd:
-                pos = pos + direction * bd
-                next_li = li + (1 if cz > 0 else -1)
-                if next_li < 0:
-                    return esc_top + energy, esc_bot, sub_dep
-                if next_li >= len(self.layers):
-                    return esc_top, esc_bot + energy, sub_dep
-                pos[2] = boundary
-                li = next_li
-                if branch_xz is not None and pos[2] <= 110.0:
-                    branch_xz.append((float(pos[0]), float(pos[2])))
+                esc_top += et
+                esc_bot += eb
+                sub_dep += sd
                 continue
 
-            pos = pos + direction * ds
-            tot_r = el_r + inel_r
-            u = float(rng.random()) * maj
-            if u >= tot_r:
-                continue
-            if u < el_r:
-                theta = lyr.material.sample_electron_scattering_angle(energy, rng=rng)
-                direction = rotate(direction, theta, float(rng.uniform(0.0, 2.0 * math.pi)))
-                if branch_xz is not None and pos[2] <= 110.0:
-                    branch_xz.append((float(pos[0]), float(pos[2])))
-            else:
-                loss = tbl.sample_energy_loss(energy, rng)
-                energy -= loss
-                bind = min(loss, tbl.binding_eV)
-                sec_e = loss - bind
-                if li == 0:
-                    film_pts.append(pos.copy())
-                    film_eng.append(bind)
-                    film_ch.append(2 if bind >= tbl.gap_eV else 0)
+            if cur_branch is not None and pos[2] <= 110.0:
+                cur_branch.append((float(pos[0]), float(pos[2])))
+
+            li = 0
+            for idx, lyr in enumerate(self.layers):
+                if lyr.z_start <= pos[2] < lyr.z_end:
+                    li = idx
+                    break
+
+            terminated = False
+            for _ in range(50000):
+                if energy < 180.0:
+                    et, eb, sd = _track_low_energy_electron(
+                        pos,
+                        energy,
+                        self.layers,
+                        self.film_wf,
+                        self.film_gap,
+                        rng,
+                        film_pts,
+                        film_eng,
+                        film_ch,
+                        stack_xz=stack_xz,
+                        stack_eng=stack_eng,
+                        branch_xz=cur_branch,
+                    )
+                    esc_top += et
+                    esc_bot += eb
+                    sub_dep += sd
+                    terminated = True
+                    break
+
+                lyr = self.layers[li]
+                tbl = self.electron_tables[li]
+                el_r, inel_r = tbl.rates(energy)
+                maj = max((el_r + inel_r) * self.majorant_multiplier, 1e-9)
+                ds = float(rng.exponential(1.0 / maj))
+                cz = direction[2]
+                boundary = lyr.z_end if cz > 0 else lyr.z_start
+                bd = max(0.0, (boundary - pos[2]) / cz) if abs(cz) > 1e-14 else math.inf
+                if ds >= bd:
+                    pos = pos + direction * bd
+                    next_li = li + (1 if cz > 0 else -1)
+                    if next_li < 0:
+                        esc_top += energy
+                        terminated = True
+                        break
+                    if next_li >= len(self.layers):
+                        esc_bot += energy
+                        terminated = True
+                        break
+                    pos[2] = boundary
+                    li = next_li
+                    if cur_branch is not None and pos[2] <= 110.0:
+                        cur_branch.append((float(pos[0]), float(pos[2])))
+                    continue
+
+                pos = pos + direction * ds
+                tot_r = el_r + inel_r
+                u = float(rng.random()) * maj
+                if u >= tot_r:
+                    continue
+                if u < el_r:
+                    theta = lyr.material.sample_electron_scattering_angle(energy, rng=rng)
+                    direction = rotate(direction, theta, float(rng.uniform(0.0, 2.0 * math.pi)))
+                    if cur_branch is not None and pos[2] <= 110.0:
+                        cur_branch.append((float(pos[0]), float(pos[2])))
                 else:
-                    sub_dep += bind
-                if stack_xz is not None and stack_eng is not None:
-                    stack_xz.append((float(pos[0]), float(pos[2])))
-                    stack_eng.append(float(bind))
-                if sec_e > 0.0:
-                    if li == 0 or abs(pos[2] - self.layers[0].z_end) < 15.0:
-                        et, eb, sd = _track_low_energy_electron(
-                            pos,
-                            sec_e,
-                            self.layers,
-                            self.film_wf,
-                            self.film_gap,
-                            rng,
-                            film_pts,
-                            film_eng,
-                            film_ch,
-                            stack_xz=stack_xz,
-                            stack_eng=stack_eng,
-                        )
-                        esc_top += et
-                        esc_bot += eb
-                        sub_dep += sd
+                    loss = tbl.sample_energy_loss(energy, rng)
+                    energy -= loss
+                    bind = min(loss, tbl.binding_eV)
+                    sec_e = loss - bind
+                    if li == 0:
+                        film_pts.append(pos.copy())
+                        film_eng.append(bind)
+                        film_ch.append(2 if bind >= tbl.gap_eV else 0)
                     else:
-                        sub_dep += sec_e
-                        if stack_xz is not None and stack_eng is not None:
-                            stack_xz.append((float(pos[0]), float(pos[2])))
-                            stack_eng.append(float(sec_e))
+                        sub_dep += bind
+                    if stack_xz is not None and stack_eng is not None:
+                        stack_xz.append((float(pos[0]), float(pos[2])))
+                        stack_eng.append(float(bind))
+                    if sec_e > 0.0:
+                        near_if = abs(pos[2] - self.layers[0].z_end) < max(15.0, 0.04 * sec_e)
+                        if li == 0 or near_if:
+                            if sec_e >= 180.0:
+                                cos_sec = math.sqrt(min(1.0, sec_e / max(energy + loss, sec_e)))
+                                sec_dir = rotate(
+                                    direction,
+                                    math.acos(cos_sec),
+                                    float(rng.uniform(0.0, 2.0 * math.pi)),
+                                )
+                                pending.append((pos.copy(), sec_dir, sec_e, None))
+                            else:
+                                et, eb, sd = _track_low_energy_electron(
+                                    pos,
+                                    sec_e,
+                                    self.layers,
+                                    self.film_wf,
+                                    self.film_gap,
+                                    rng,
+                                    film_pts,
+                                    film_eng,
+                                    film_ch,
+                                    stack_xz=stack_xz,
+                                    stack_eng=stack_eng,
+                                )
+                                esc_top += et
+                                esc_bot += eb
+                                sub_dep += sd
+                        else:
+                            sub_dep += sec_e
+                            if stack_xz is not None and stack_eng is not None:
+                                stack_xz.append((float(pos[0]), float(pos[2])))
+                                stack_eng.append(float(sec_e))
 
-        sub_dep += energy
-        if stack_xz is not None and stack_eng is not None and energy > 0:
-            stack_xz.append((float(pos[0]), float(pos[2])))
-            stack_eng.append(float(energy))
+            if not terminated:
+                sub_dep += energy
+                if stack_xz is not None and stack_eng is not None and energy > 0:
+                    stack_xz.append((float(pos[0]), float(pos[2])))
+                    stack_eng.append(float(energy))
         return esc_top, esc_bot, sub_dep
 
     def simulate_history(
@@ -570,6 +597,8 @@ class EventTransportEngine:
                     pos[2] = 0.0
                     max_r = max(max_r, math.hypot(pos[0], pos[1]))
                     track.append((pos[0], pos[1], pos[2], energy))
+                    esc_top += energy
+                    energy = 0.0
                     termination = "backscattered"
                     break
                 if next_li >= len(self.layers):
@@ -577,6 +606,8 @@ class EventTransportEngine:
                     max_z = max(max_z, pos[2])
                     max_r = max(max_r, math.hypot(pos[0], pos[1]))
                     track.append((pos[0], pos[1], pos[2], energy))
+                    esc_bot += energy
+                    energy = 0.0
                     termination = "transmitted"
                     break
                 pos[2] = boundary

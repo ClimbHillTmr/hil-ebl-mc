@@ -270,44 +270,83 @@
 
   function simulateTracks(preset, hNm, eblKeV, seed) {
     const rng = mulberry32(seed ^ 0x9e3779b9);
+
+    function rotate3D(dir, theta, phi) {
+      const [x, y, z] = dir;
+      let tx, ty, tz;
+      if (Math.abs(z) < 0.9) {
+        const n = Math.hypot(x, y) || 1;
+        tx = -y / n; ty = x / n; tz = 0;
+      } else {
+        const n = Math.hypot(y, z) || 1;
+        tx = 0; ty = -z / n; tz = y / n;
+      }
+      const nx = y * tz - z * ty;
+      const ny = z * tx - x * tz;
+      const nz = x * ty - y * tx;
+      const c = Math.cos(theta);
+      const a = Math.sin(theta) * Math.cos(phi);
+      const b = Math.sin(theta) * Math.sin(phi);
+      const ox = c * x + a * tx + b * nx;
+      const oy = c * y + a * ty + b * ny;
+      const oz = c * z + a * tz + b * nz;
+      const len = Math.hypot(ox, oy, oz) || 1;
+      return [ox / len, oy / len, oz / len];
+    }
+
+    function sampleRutherfordTheta(alpha, u) {
+      const cosT = Math.max(-1, Math.min(1, 1.0 - (2.0 * alpha * u) / (1.0 + alpha - u)));
+      return Math.acos(cosT);
+    }
+
+    function addSeSpur(spurs, x0, z0, maxSteps, stepNm, hBound, r) {
+      let sx = x0;
+      let sz = z0;
+      const seg = [[sx, sz]];
+      let ang = r() * Math.PI * 2;
+      for (let s = 0; s < maxSteps; s++) {
+        ang += (r() - 0.5) * 1.9;
+        const ds = stepNm * (0.4 + 0.9 * r());
+        sx += Math.cos(ang) * ds;
+        sz += Math.sin(ang) * ds;
+        if (sz < 0) break;
+        seg.push([sx, Math.min(hBound * 2.5, sz)]);
+      }
+      if (seg.length >= 2) spurs.push(seg);
+    }
+
     const heTracks = [];
     const heSpurs = [];
     let heBsCount = 0;
-    const nHe = 46;
+    const nHe = 120;
 
     for (let i = 0; i < nHe; i++) {
       let x = randNormal(rng) * 0.45;
+      let y = randNormal(rng) * 0.45;
       let z = 0;
-      let vx = 0;
-      let vz = 1.0;
+      let dir = [0, 0, 1];
       let E = 30000.0;
       const pts = [[x, z]];
       let backscattered = false;
-      for (let step = 0; step < 110; step++) {
+      for (let step = 0; step < 160; step++) {
         const inFilm = z < hNm;
-        const ds = inFilm ? 2.2 : 6.5;
-        const zNext = z + vz * ds;
-        const xNext = x + vx * ds;
-        if (inFilm && i < 26 && rng() < 0.56) {
-          const sx = x + 0.5 * vx * ds;
-          const sz = z + 0.5 * vz * ds;
-          const ang = rng() * 2 * Math.PI;
-          const len = preset.seRangeNm * (0.6 + 1.4 * rng());
-          heSpurs.push([[sx, sz], [sx + Math.cos(ang) * len, Math.max(0, sz + Math.sin(ang) * len)]]);
+        const ds = inFilm ? 2.0 : 5.5;
+        x += dir[0] * ds;
+        y += dir[1] * ds;
+        z += dir[2] * ds;
+        if (inFilm && i < 28 && rng() < 0.45) {
+          addSeSpur(heSpurs, x, z, 3, preset.seRangeNm * 0.45, hNm, rng);
         }
-        x = xNext;
-        z = zNext;
         pts.push([x, z]);
         const stop = inFilm ? preset.heStopEvNm : 96.0;
         E -= stop * ds;
-        const sigmaTheta = (inFilm ? 0.011 : 0.018) * Math.sqrt(30000.0 / Math.max(E, 800.0));
-        const dTheta = randNormal(rng) * sigmaTheta;
-        const c = Math.cos(dTheta);
-        const s = Math.sin(dTheta);
-        const nvx = vx * c - vz * s;
-        const nvz = vx * s + vz * c;
-        vx = nvx;
-        vz = nvz;
+        const zTgt = inFilm ? preset.zEff : 14.0;
+        const alpha = 1.4e-4 * Math.pow(zTgt, 0.67) * (30000.0 / Math.max(E, 600.0));
+        const mfpScale = Math.min(1.0, ds * (0.04 + 0.008 * zTgt));
+        if (rng() < mfpScale) {
+          const theta = sampleRutherfordTheta(alpha, rng());
+          dir = rotate3D(dir, theta, rng() * Math.PI * 2);
+        }
         if (z < 0) {
           backscattered = true;
           heBsCount++;
@@ -315,50 +354,47 @@
         }
         if (E < 400 || z > 540) break;
       }
-      heTracks.push({ pts, backscattered });
+      if (i < 46) heTracks.push({ pts, backscattered });
     }
 
     const eTracks = [];
     const eSpurs = [];
     let eBsCount = 0;
-    const nE = 58;
+    const nE = 160;
     const e0 = eblKeV * 1000.0;
     const eStopFilm = eblKeV > 50 ? preset.eStop100EvNm : preset.eStop30EvNm;
     const maxDepth = eblKeV > 50 ? 38000.0 : 5800.0;
 
     for (let i = 0; i < nE; i++) {
       let x = randNormal(rng) * 0.45;
+      let y = randNormal(rng) * 0.45;
       let z = 0;
-      let vx = 0;
-      let vz = 1.0;
+      let dir = [0, 0, 1];
       let E = e0;
       const pts = [[x, z]];
       let backscattered = false;
-      for (let step = 0; step < 150; step++) {
+      for (let step = 0; step < 320; step++) {
         const inFilm = z >= 0 && z < hNm;
-        const ds = inFilm ? 3.0 : (z < 120 ? 10.0 : (eblKeV > 50 ? 340.0 : 72.0));
-        if (inFilm && rng() < (eblKeV > 50 ? 0.14 : 0.26)) {
-          const ang = (rng() < 0.5 ? -1 : 1) * (0.45 + 0.9 * rng());
-          const len = preset.deltaRangeNm * (0.5 + 1.8 * rng());
-          eSpurs.push([[x, z], [x + Math.sin(ang) * len, Math.max(0, z + Math.cos(ang) * len * 0.6)]]);
+        const eKeV = Math.max(0.5, E / 1000.0);
+        const zTgt = inFilm ? preset.zEff : 14.0;
+        const alpha = 3.4e-3 * Math.pow(zTgt, 0.67) / eKeV;
+        const sigScale = inFilm ? (preset.rho / 2.33) : 1.0;
+        const lambdaNm = Math.max(
+          inFilm ? 2.5 : 8.0,
+          (1.25 * eKeV) / Math.max(0.15, sigScale * Math.pow(zTgt / 14.0, 1.35))
+        );
+        const ds = Math.min(inFilm ? 8.0 : (eblKeV > 50 ? 360.0 : 90.0), -Math.log(Math.max(1e-6, rng())) * lambdaNm);
+        if (inFilm && i < 36 && rng() < (eblKeV > 50 ? 0.14 : 0.24)) {
+          addSeSpur(eSpurs, x, z, 4, preset.deltaRangeNm * 0.32, hNm, rng);
         }
-        x += vx * ds;
-        z += vz * ds;
+        x += dir[0] * ds;
+        y += dir[1] * ds;
+        z += dir[2] * ds;
         pts.push([x, z]);
         const stop = inFilm ? eStopFilm : (eblKeV > 50 ? 0.72 : 1.75);
-        E -= stop * ds * (1.0 + 0.35 * (e0 / Math.max(E, 1200.0) - 1.0));
-        const zTarget = inFilm ? preset.zEff : 14.0;
-        const scatterScale = (0.042 * (zTarget / 14.0) * (30000.0 / Math.max(E, 1500.0))) * Math.sqrt(ds / 10.0);
-        let dTheta = randNormal(rng) * scatterScale;
-        if (!inFilm && rng() < (eblKeV > 50 ? 0.018 : 0.036)) {
-          dTheta += (rng() < 0.5 ? -1 : 1) * (0.55 + 1.15 * rng());
-        }
-        const c = Math.cos(dTheta);
-        const s = Math.sin(dTheta);
-        const nvx = vx * c - vz * s;
-        const nvz = vx * s + vz * c;
-        vx = nvx;
-        vz = nvz;
+        E -= stop * ds * Math.pow(e0 / Math.max(E, 800.0), 0.72);
+        const theta = sampleRutherfordTheta(alpha, rng());
+        dir = rotate3D(dir, theta, rng() * Math.PI * 2);
         if (z < 0) {
           backscattered = true;
           eBsCount++;
@@ -366,14 +402,17 @@
         }
         if (E < 600 || z > maxDepth) break;
       }
-      eTracks.push({ pts, backscattered });
+      if (i < 58) eTracks.push({ pts, backscattered });
     }
 
-    const etaHe = Math.min(0.038, Math.max(0.020, (heBsCount / nHe) * 0.30 + 0.023));
-    const etaE = eblKeV > 50
-      ? Math.min(0.135, 0.095 + (eBsCount / nE) * 0.12)
-      : Math.min(0.185, 0.146 + (eBsCount / nE) * 0.10);
-    return { heTracks, heSpurs, eTracks, eSpurs, etaHe, etaE };
+    return {
+      heTracks,
+      heSpurs,
+      eTracks,
+      eSpurs,
+      etaHe: heBsCount / nHe,
+      etaE: eBsCount / nE
+    };
   }
 
   function computeContrastCurves(preset, hNm, eblKeV) {
@@ -631,8 +670,41 @@
       }
       const floorGrainVar = Math.pow(0.16 * preset.a0, 2);
       unbiased3s = 3.0 * Math.sqrt(cleanVar + floorGrainVar);
-      psd0Fit = Math.max(1e-3, (psd[0] + psd[1] + psd[2]) / 3.0);
-      xiFit = Math.max(0.8, Math.min(8.5, preset.a0 * (isElectron ? 1.55 : 1.95)));
+
+      // Lightweight log-weighted least-squares fit for (PSD(0), xi) against actual FFT PSD
+      let bestCost = Infinity;
+      let bestP0 = Math.max(1e-3, (psd[0] + psd[1] + psd[2]) / 3.0);
+      let bestXi = Math.max(0.6, preset.a0 * 1.6);
+      const logPsd = Array.from(psd, (v) => Math.log(Math.max(v, 1e-6)));
+      const wts = Array.from(freqs, (fv) => 1.0 / Math.sqrt(Math.max(fv, df)));
+      const wMean = wts.reduce((a, b) => a + b, 0) / wts.length;
+      for (let xiTry = 0.5; xiTry <= 8.5; xiTry += 0.25) {
+        let num = 0;
+        let den = 0;
+        const shape = new Float64Array(nFreq);
+        for (let k = 0; k < nFreq; k++) {
+          const val = Math.pow(1.0 + Math.pow(2 * Math.PI * freqs[k] * xiTry, 2), -(hurst + 0.5));
+          shape[k] = val;
+          const wk = wts[k] / wMean;
+          const adj = Math.max(1e-6, psd[k] - noiseFloor * 0.75);
+          num += wk * (Math.log(adj) - Math.log(Math.max(val, 1e-9)));
+          den += wk;
+        }
+        const p0Try = Math.max(1e-4, Math.min(200.0, Math.exp(num / Math.max(den, 1e-9))));
+        let cost = 0;
+        for (let k = 0; k < nFreq; k++) {
+          const pred = Math.log(Math.max(1e-6, p0Try * shape[k] + noiseFloor * 0.75));
+          const err = (wts[k] / wMean) * (pred - logPsd[k]);
+          cost += err * err;
+        }
+        if (cost < bestCost) {
+          bestCost = cost;
+          bestP0 = p0Try;
+          bestXi = xiTry;
+        }
+      }
+      psd0Fit = bestP0;
+      xiFit = bestXi;
     }
 
     return {
@@ -809,12 +881,14 @@
 
       if (state.zoom === 'nano') {
         ctx.strokeStyle = skin.spur;
-        ctx.globalAlpha = 0.58;
-        ctx.lineWidth = 1.0;
-        p.spurs.forEach(([[x1, z1], [x2, z2]]) => {
+        ctx.globalAlpha = 0.62;
+        ctx.lineWidth = 0.95;
+        p.spurs.forEach((seg) => {
           ctx.beginPath();
-          ctx.moveTo(mapX(x1), mapZ(z1));
-          ctx.lineTo(mapX(x2), mapZ(z2));
+          seg.forEach(([sx, sz], k) => {
+            if (k === 0) ctx.moveTo(mapX(sx), mapZ(sz));
+            else ctx.lineTo(mapX(sx), mapZ(sz));
+          });
           ctx.stroke();
         });
       }
@@ -1012,9 +1086,12 @@
     const parts = [
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Percolation gelation contrast curve">`,
       `<style>
-        .s-txt { font-family: ${FONT_SANS}; font-variant-numeric: tabular-nums; }
+        .s-txt { font-family: ${FONT_SANS}; font-variant-numeric: tabular-nums; fill: ${skin.ink}; }
         .s-lbl { font-size: 13px; font-weight: 500; fill: ${skin.secondary}; }
-        .s-val { font-size: 13px; font-weight: 600; fill: ${skin.ink}; }
+        .s-val { font-size: 13px; font-weight: 600; }
+        .s-hil { fill: ${skin.hil}; }
+        .s-ebl { fill: ${skin.ebl}; }
+        .s-mut { fill: ${skin.muted}; }
         .s-halo { paint-order: stroke; stroke: ${skin.ground}; stroke-width: 4.5px; stroke-linejoin: round; }
       </style>`,
       `<rect x="0" y="0" width="${width}" height="${height}" fill="${skin.ground}"/>`
@@ -1054,8 +1131,8 @@
     parts.push(`<text x="${((xH + xE) * 0.5).toFixed(1)}" y="${(y50 - 10).toFixed(1)}" text-anchor="middle" class="s-txt s-val s-halo">${esc(gapLbl)}</text>`);
 
     // Direct curve labels placed in clean negative space
-    parts.push(`<text x="${(xH + 12).toFixed(1)}" y="${(ly0 + 44).toFixed(1)}" class="s-txt s-val s-halo" fill="${skin.hil}">He⁺ (${sim.nrt.d50HeUc.toFixed(1)} μC/cm²)</text>`);
-    parts.push(`<text x="${(xE - 10).toFixed(1)}" y="${(y50 + 52).toFixed(1)}" text-anchor="end" class="s-txt s-val s-halo" fill="${skin.ebl}">e⁻ ${sim.eblKeV} keV (${sim.nrt.d50EUc.toFixed(0)} μC/cm²)</text>`);
+    parts.push(`<text x="${(xH + 12).toFixed(1)}" y="${(ly0 + 44).toFixed(1)}" class="s-txt s-val s-hil s-halo">He⁺ (${sim.nrt.d50HeUc.toFixed(1)} μC/cm²)</text>`);
+    parts.push(`<text x="${(xE - 10).toFixed(1)}" y="${(y50 + 52).toFixed(1)}" text-anchor="end" class="s-txt s-val s-ebl s-halo">e⁻ ${sim.eblKeV} keV (${sim.nrt.d50EUc.toFixed(0)} μC/cm²)</text>`);
 
     parts.push('</svg>');
     return parts.join('\n');
@@ -1077,9 +1154,12 @@
     const parts = [
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Parseval one-sided rough-edge power spectrum">`,
       `<style>
-        .s-txt { font-family: ${FONT_SANS}; font-variant-numeric: tabular-nums; }
+        .s-txt { font-family: ${FONT_SANS}; font-variant-numeric: tabular-nums; fill: ${skin.ink}; }
         .s-lbl { font-size: 13px; font-weight: 500; fill: ${skin.secondary}; }
-        .s-val { font-size: 13px; font-weight: 600; fill: ${skin.ink}; }
+        .s-val { font-size: 13px; font-weight: 600; }
+        .s-hil { fill: ${skin.hil}; }
+        .s-ebl { fill: ${skin.ebl}; }
+        .s-mut { fill: ${skin.muted}; }
         .s-halo { paint-order: stroke; stroke: ${skin.ground}; stroke-width: 4.5px; stroke-linejoin: round; }
       </style>`,
       `<rect x="0" y="0" width="${width}" height="${height}" fill="${skin.ground}"/>`
@@ -1105,9 +1185,9 @@
     parts.push(`<text x="${(rx0 + rw * 0.5).toFixed(1)}" y="${height - 6}" text-anchor="middle" class="s-txt s-lbl">${esc(xLbl)}</text>`);
 
     [
-      { line: sim.heLine, col: skin.hil, dash: '', tag: 'He⁺', dy: -12 },
-      { line: sim.eLine, col: skin.ebl, dash: ' stroke-dasharray="6 4"', tag: `e⁻ ${sim.eblKeV} keV`, dy: 22 }
-    ].forEach(({ line, col, dash, tag, dy }) => {
+      { line: sim.heLine, col: skin.hil, cls: 's-hil', dash: '', tag: 'He⁺', dy: -12 },
+      { line: sim.eLine, col: skin.ebl, cls: 's-ebl', dash: ' stroke-dasharray="6 4"', tag: `e⁻ ${sim.eblKeV} keV`, dy: 22 }
+    ].forEach(({ line, col, cls, dash, tag, dy }) => {
       if (!line.intact) return;
       const fitPts = [];
       for (let k = 0; k < line.freqs.length; k++) {
@@ -1124,7 +1204,7 @@
       parts.push(`<polyline points="${fitPts.join(' ')}" fill="none" stroke="${col}" stroke-width="2.3"${dash} stroke-linecap="round"/>`);
       const anchor = fitPts[2] ? fitPts[2].split(',').map(Number) : [rx0 + 20, ry0 + 40];
       const lerTxt = line.unbiased3s !== null ? `${tag} 3σ ${line.unbiased3s.toFixed(2)} nm` : tag;
-      parts.push(`<text x="${(anchor[0] + 6).toFixed(1)}" y="${Math.max(ry0 + 18, Math.min(ry0 + rh - 10, anchor[1] + dy)).toFixed(1)}" class="s-txt s-val s-halo" fill="${col}">${esc(lerTxt)}</text>`);
+      parts.push(`<text x="${(anchor[0] + 6).toFixed(1)}" y="${Math.max(ry0 + 18, Math.min(ry0 + rh - 10, anchor[1] + dy)).toFixed(1)}" class="s-txt s-val ${cls} s-halo">${esc(lerTxt)}</text>`);
     });
 
     parts.push('</svg>');
@@ -1145,9 +1225,12 @@
     const parts = [
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Parratt specular X-ray reflectivity">`,
       `<style>
-        .s-txt { font-family: ${FONT_SANS}; font-variant-numeric: tabular-nums; }
+        .s-txt { font-family: ${FONT_SANS}; font-variant-numeric: tabular-nums; fill: ${skin.ink}; }
         .s-lbl { font-size: 13px; font-weight: 500; fill: ${skin.secondary}; }
-        .s-val { font-size: 13px; font-weight: 600; fill: ${skin.ink}; }
+        .s-val { font-size: 13px; font-weight: 600; }
+        .s-hil { fill: ${skin.hil}; }
+        .s-ebl { fill: ${skin.ebl}; }
+        .s-mut { fill: ${skin.muted}; }
         .s-halo { paint-order: stroke; stroke: ${skin.ground}; stroke-width: 4.5px; stroke-linejoin: round; }
       </style>`,
       `<rect x="0" y="0" width="${width}" height="${height}" fill="${skin.ground}"/>`
@@ -1178,6 +1261,7 @@
       const curve = sim.xrrByKey[key];
       const isActive = key === sim.preset.key;
       const col = isActive ? skin.hil : (key === 'hsq' ? skin.ebl : skin.muted);
+      const cls = isActive ? 's-hil' : (key === 'hsq' ? 's-ebl' : 's-mut');
       const sw = isActive ? '2.4' : '1.4';
       const op = isActive ? '1.0' : '0.68';
 
@@ -1190,9 +1274,10 @@
       const tcIdx = Math.min(curve.twoTheta.length - 1, Math.max(0, Math.round(((curve.twoThetaCDeg - 0.2) / 3.4) * (curve.twoTheta.length - 1))));
       parts.push(`<circle cx="${mapX(curve.twoThetaCDeg).toFixed(1)}" cy="${mapY(curve.refl[tcIdx]).toFixed(1)}" r="${isActive ? 3.6 : 2.6}" fill="${col}"/>`);
 
-      const lx = mapX(curve.twoTheta[idx]);
+      const lx = Math.min(rx0 + rw - 8, mapX(curve.twoTheta[idx]));
+      const anchor = key === 'pmma' ? 'end' : 'start';
       const ly = Math.max(ry0 + 18, Math.min(ry0 + rh - 10, mapY(curve.refl[idx]) + dy));
-      parts.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" class="s-txt s-val s-halo" fill="${col}">${esc(label)} ${curve.twoThetaCDeg.toFixed(2)}°</text>`);
+      parts.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" class="s-txt s-val ${cls} s-halo">${esc(label)} ${curve.twoThetaCDeg.toFixed(2)}°</text>`);
     });
 
     parts.push('</svg>');
@@ -1242,9 +1327,9 @@
     $('#val-dose').textContent = `${sim.doseMult.toFixed(1)}x D₈₅`;
     $('#preset-meta').textContent = `${p.formulaDisplay} · ${p.rho.toFixed(2)} g/cm³ · a₀ = ${p.a0.toFixed(2)} nm · ${p.siteLabel}`;
 
-    $('#cutout-probe').textContent = `He⁺ 30 / e⁻ ${sim.eblKeV} kV`;
+    $('#cutout-probe').textContent = `He⁺ / e⁻ ${sim.eblKeV} keV`;
     $('#cutout-film').textContent = `${p.shortName} ${sim.hNm} nm`;
-    $('#cutout-si').textContent = `Si · η ${(sim.tracks.etaHe * 100).toFixed(1)}%`;
+    $('#cutout-si').textContent = 'Si (100)';
 
     $('#kpi-sens').innerHTML = `<span class="hil-ink">${sim.nrt.sensRatio.toFixed(1)}x</span> (${sim.nrt.d50HeUc.toFixed(1)} vs ${sim.nrt.d50EUc.toFixed(0)} μC/cm²)`;
     $('#kpi-bs').innerHTML = `<span class="hil-ink">${(sim.tracks.etaHe * 100).toFixed(1)}%</span> vs <span class="ebl-ink">${(sim.tracks.etaE * 100).toFixed(1)}%</span>`;
@@ -1354,14 +1439,27 @@
 
   function buildCompositeResearchSvg(sim) {
     const skin = activeSkin();
-    const nrtInner = buildNrtSvg(sim, skin, 430, 260).replace(/^<svg[^>]*>|<\/svg>$/g, '');
-    const psdInner = buildPsdSvg(sim, skin, 430, 260).replace(/^<svg[^>]*>|<\/svg>$/g, '');
-    const xrrInner = buildXrrSvg(sim, skin, 892, 240).replace(/^<svg[^>]*>|<\/svg>$/g, '');
+    const stripChrome = (svgStr) =>
+      svgStr
+        .replace(/^<svg[^>]*>|<\/svg>$/g, '')
+        .replace(/<style>[\s\S]*?<\/style>/g, '');
+    const nrtInner = stripChrome(buildNrtSvg(sim, skin, 430, 260));
+    const psdInner = stripChrome(buildPsdSvg(sim, skin, 430, 260));
+    const xrrInner = stripChrome(buildXrrSvg(sim, skin, 892, 240));
     const title = `${sim.preset.shortName} (${sim.preset.formulaPlain}): He+ 30 keV vs e- ${sim.eblKeV} keV at h = ${sim.hNm} nm, W = ${sim.cadW} nm`;
 
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-label="${esc(title)}">
+  <style>
+    .s-txt { font-family: ${FONT_SANS}; font-variant-numeric: tabular-nums; fill: ${skin.ink}; }
+    .s-lbl { font-size: 13px; font-weight: 500; fill: ${skin.secondary}; }
+    .s-val { font-size: 13px; font-weight: 600; }
+    .s-hil { fill: ${skin.hil}; }
+    .s-ebl { fill: ${skin.ebl}; }
+    .s-mut { fill: ${skin.muted}; }
+    .s-halo { paint-order: stroke; stroke: ${skin.ground}; stroke-width: 4.5px; stroke-linejoin: round; }
+  </style>
   <rect x="0" y="0" width="960" height="620" fill="${skin.ground}"/>
-  <text x="34" y="38" font-family="${FONT_SANS}" font-size="18" font-weight="600" fill="${skin.ink}">${esc(title)}</text>
+  <text x="34" y="38" class="s-txt" font-size="18" font-weight="600">${esc(title)}</text>
   <g transform="translate(34, 62)">${nrtInner}</g>
   <g transform="translate(496, 62)">${psdInner}</g>
   <line x1="34" y1="340" x2="926" y2="340" stroke="${skin.hairline}" stroke-width="1"/>
@@ -1535,13 +1633,18 @@
       const padB = 28;
       const paneH = Math.max(40, rect.height - padT - padB);
       const frac = Math.max(0, Math.min(1, (e.clientY - rect.top - padT) / paneH));
+      const isRightPane = (e.clientX - rect.left) > rect.width * 0.5;
       state.hoverDepthFrac = frac;
-      const zMax = state.zoom === 'nano' ? Math.max(75, sim.hNm * 2.6) : 520;
+      const zMax = state.zoom === 'nano'
+        ? Math.max(75, sim.hNm * 2.6)
+        : (isRightPane ? (sim.eblKeV > 50 ? 28000 : 5200) : 520);
       const zNm = frac * zMax;
+      const zTxt = zNm >= 1000 ? `${(zNm / 1000).toFixed(2)} μm` : `${zNm.toFixed(1)} nm`;
+      const beamLbl = isRightPane ? `e⁻ ${sim.eblKeV} keV` : 'He⁺ 30 keV';
       const layer = zNm <= sim.hNm
         ? (state.lang === 'zh' ? '膜内' : 'film')
         : (state.lang === 'zh' ? '硅内' : 'silicon');
-      $('#probe-readout').textContent = `z = ${zNm.toFixed(1)} nm (${layer})`;
+      $('#probe-readout').textContent = `${beamLbl}: z = ${zTxt} (${layer})`;
       renderTracksCanvas();
     });
 

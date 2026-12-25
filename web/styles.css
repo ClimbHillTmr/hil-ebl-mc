@@ -220,20 +220,20 @@ button, input, select {
 
 /* Left Rail: Flush Top-to-Bottom Parameter & Cutaway Column */
 .control-rail {
-  padding: 14px 20px 16px 22px;
+  padding: 16px 20px 18px 22px;
   border-right: 1px solid var(--hairline);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: flex-start;
+  gap: 18px;
   min-height: 0;
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 .rail-top {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 /* Compact Leader-Dotted Hardware Cutaway Widget (zero boxes over 3D wafer) */
@@ -252,6 +252,8 @@ button, input, select {
 }
 
 .cutaway-img {
+  position: relative;
+  z-index: 1;
   width: 112px;
   height: 112px;
   object-fit: contain;
@@ -263,14 +265,16 @@ button, input, select {
 .cutaway-leaders {
   position: absolute;
   inset: 0;
+  z-index: 2;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
 
 .leader-line {
-  stroke: var(--hairline);
-  stroke-width: 1.1;
+  stroke: var(--secondary);
+  stroke-opacity: 0.72;
+  stroke-width: 1.15;
   fill: none;
 }
 
@@ -284,6 +288,7 @@ button, input, select {
 
 .cutaway-note {
   position: absolute;
+  z-index: 3;
   font-size: var(--text-sm);
   font-weight: 500;
   line-height: 1.2;

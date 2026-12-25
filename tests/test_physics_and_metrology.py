@@ -110,3 +110,39 @@ def test_parratt_xrr_critical_angle_ordering():
         < xrr_sn["critical_angle_theta_c_deg"]
     )
     assert 0.90 < xrr_hsq["reflectivity"][0] <= 1.0
+
+
+def test_backscatter_energy_accounting_and_no_floating_percolation_islands():
+    from scipy.ndimage import label as nd_label
+
+    from hil_ebl_mc.percolation import ReactionParams, _percolate_3d_lattice
+    from hil_ebl_mc.transport import EventTransportEngine, StackLayer
+
+    spec = get_resist_preset("hsq")
+    layers = [
+        StackLayer(0.0, spec.default_thickness_nm, StoppingMaterial.from_preset(spec)),
+        StackLayer(
+            spec.default_thickness_nm,
+            spec.default_thickness_nm + 500000.0,
+            StoppingMaterial.silicon(),
+        ),
+    ]
+    engine = EventTransportEngine(layers, "e", E0_eV=30000.0)
+    saw_bs = False
+    for h in range(40):
+        rec = engine.simulate_history(h, primary_seed=20261223)
+        assert abs(rec.balance_error_eV) / 30000.0 <= 1e-10
+        if rec.termination == "backscattered":
+            saw_bs = True
+            assert rec.residual_primary_eV == 0.0
+            assert rec.escaped_top_eV > 0.0
+    assert saw_bs
+
+    rng = np.random.default_rng(42)
+    grid = rng.uniform(3.0, 14.0, size=(10, 12, 12))
+    perc = _percolate_3d_lattice(grid, 2.0, spec, ReactionParams.from_preset(spec), rng)
+    ret = perc["retained_3d"]
+    lbl, _ = nd_label(ret, structure=np.ones((3, 3, 3)))
+    bot_ids = set(np.unique(lbl[-1])) - {0}
+    floating = ret & ~np.isin(lbl, list(bot_ids))
+    assert int(floating.sum()) == 0

@@ -2,14 +2,37 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
+from hil_ebl_mc.materials import ARCHIVED_NIST_ELEMENTS
 from scripts.audit_oss_compliance import audit_directory
 
 
 def test_current_repository_passes_clean_room_audit():
     root = Path(__file__).resolve().parents[1]
     assert audit_directory(root) == []
+
+
+def test_archived_nist_tables_match_manifest_and_allowed_elements():
+    root = Path(__file__).resolve().parents[1]
+    nist_dir = root / "references" / "nist"
+    manifest = json.loads((nist_dir / "retrieval_manifest.json").read_text(encoding="utf-8"))
+    manifest_html = {entry["file"] for entry in manifest}
+    allowed_names = set(ARCHIVED_NIST_ELEMENTS.values())
+
+    found_html = set()
+    for path in sorted(nist_dir.iterdir()):
+        if path.name == "retrieval_manifest.json":
+            continue
+        assert path.suffix in {".html", ".csv"}, f"Unexpected NIST artifact: {path.name}"
+        prefix, element = path.stem.split("_", 1)
+        assert prefix in {"astar", "estar"}, f"Unexpected NIST prefix: {path.name}"
+        assert element in allowed_names, f"Unapproved NIST element table: {path.name}"
+        if path.suffix == ".html":
+            found_html.add(path.name)
+
+    assert found_html == manifest_html
 
 
 def test_compliance_gate_blocks_private_paths_and_machine_paths(tmp_path: Path):
